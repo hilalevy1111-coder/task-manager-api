@@ -18,6 +18,7 @@ class User(Base):
 
     projects = relationship("Project", back_populates="owner")
     tasks = relationship("Task", back_populates="user")
+    comments = relationship("Comment", back_populates="user")
 
 
 class Project(Base):
@@ -49,3 +50,17 @@ class Task(Base):
 
     user = relationship("User", back_populates="tasks")
     project = relationship("Project", back_populates="tasks")
+    comments = relationship("Comment", back_populates="task", cascade="all, delete-orphan")
+
+
+class Comment(Base):
+    __tablename__ = "comments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    content = Column(Text, nullable=False)
+    task_id = Column(Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    task = relationship("Task", back_populates="comments")
+    user = relationship("User", back_populates="comments")
