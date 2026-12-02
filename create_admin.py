@@ -3,6 +3,8 @@ Run once:  python create_admin.py
 """
 from getpass import getpass
 
+from email_validator import validate_email, EmailNotValidError
+
 import models
 from database import SessionLocal
 from enums import Role
@@ -20,7 +22,13 @@ def main():
             print(f"'{username}' already existed - now they are admin.")
             return
         name = input("Full name: ").strip()
-        email = input("Email: ").strip()
+        while True:  # the API later checks emails strictly, so check here too
+            email = input("Email (for example admin@example.com): ").strip()
+            try:
+                validate_email(email, check_deliverability=False)
+                break
+            except EmailNotValidError as e:
+                print(f"Not a valid email: {e}")
         password = getpass("Password (hidden while typing): ")
         db.add(models.User(name=name, username=username, email=email,
                            password_hash=hash_password(password), role=Role.admin.value))
